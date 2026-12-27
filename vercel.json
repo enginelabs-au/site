@@ -4,8 +4,24 @@
   "installCommand": "pnpm install",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "enginelabs.com.au"
+        }
+      ],
+      "destination": "https://www.enginelabs.com.au/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "enginelabs.com.au" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "enginelabs.com.au"
+        }
+      ],
       "destination": "https://www.enginelabs.com.au/:path*",
       "permanent": true
     }

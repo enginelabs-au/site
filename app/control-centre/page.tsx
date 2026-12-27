@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ControlCentreWidget from "@/app/control-centre/ControlCentreWidget";
 import { ControlConsoleSection } from "@/app/_components/AsciiBrainBackground";
 import { SentencePara } from "@/app/_components/typography";
 import { buildEngineControlCentreSeed } from "@/app/_lib/engine-control-centre-seed";
 import { buildVerticalControlCentreSeed } from "@/app/_lib/vertical-control-centre-seed";
-import { engineBySlug, verticalBySlug } from "@/app/_lib/engines";
+import { ENGINES, VERTICALS } from "@/app/_lib/engines";
 import {
   JsonLd,
   breadcrumbSchema,
@@ -18,20 +19,12 @@ export const metadata: Metadata = {
     "Type a problem. Get a draft Statement Of Work and a starting price. No call required.",
 };
 
-export default async function ControlCentrePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ engine?: string; vertical?: string }>;
-}) {
-  const { engine: engineSlug, vertical: verticalSlug } = await searchParams;
-  const engine = engineSlug ? engineBySlug(engineSlug) : undefined;
-  const vertical = verticalSlug ? verticalBySlug(verticalSlug) : undefined;
-  const prefilledBrief = engine
-    ? buildEngineControlCentreSeed(engine)
-    : vertical
-      ? buildVerticalControlCentreSeed(vertical)
-      : "";
-  const widgetKey = engineSlug ?? verticalSlug ?? "default";
+const seeds = Object.fromEntries([
+  ...ENGINES.map(e => ["engine:" + e.slug, buildEngineControlCentreSeed(e)]),
+  ...VERTICALS.map(v => ["vertical:" + v.slug, buildVerticalControlCentreSeed(v)]),
+]);
+
+export default function ControlCentrePage() {
   const siteUrl = getSiteUrl();
   return (
     <>
@@ -54,10 +47,9 @@ export default async function ControlCentrePage({
       </section>
 
       <ControlConsoleSection aria-label="Control Centre">
-        <ControlCentreWidget
-          key={widgetKey}
-          prefilledBrief={prefilledBrief}
-        />
+        <Suspense fallback={<div aria-busy="true" className="min-h-80" />}>
+          <ControlCentreWidget seeds={seeds} />
+        </Suspense>
       </ControlConsoleSection>
 
       <section className="border-b border-border bg-background">
